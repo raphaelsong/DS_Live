@@ -40,8 +40,8 @@ public:
 	bool IsDeath() const;
 
 public:
-	void ImpactEffect(const FVector& Location);
-	void HitReaction(const AActor* Attacker);
+	void ImpactEffect(const FVector& Location, bool IsBlocking = false);
+	void HitReaction(const AActor* Attacker, bool IsBlocking = false);
 	UAnimMontage* GetHitReactAnimation(const AActor* Attacker) const;
 
 protected:
@@ -50,6 +50,12 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "Effect")
 	TObjectPtr<UParticleSystem> ImpactParticle;
+
+	UPROPERTY(EditAnywhere, Category = "Effect")
+	TObjectPtr<USoundCue> BlockingSound;
+
+	UPROPERTY(EditAnywhere, Category = "Effect")
+	TObjectPtr<UParticleSystem> BlockingParticle;
 
 protected:
 	UPROPERTY(EditAnywhere, Category = "Montage | HitReact")
@@ -64,13 +70,18 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Montage | HitReact")
 	TObjectPtr<UAnimMontage> HitReactRightAnimation;
 
+	UPROPERTY(EditAnywhere, Category = "Montage | BlockHitReact")
+	TObjectPtr<UAnimMontage> BlockingHitAnimation;
+
 /** 캐릭터의 관련 기능 */
 public:
 	bool IsMoving();
 	bool IsSpringing();
+	bool IsBlockingEnabled();
 	bool CanToggleCombat() const;
 	bool CanPerformAttack(const FGameplayTag& AttackTypeTag) const;
 	bool CanPlayerBlockStance();
+	bool CanPerformAttackBlocking();
 
 /** 공격 관련 기능*/
 public:
@@ -97,6 +108,9 @@ protected:
 
 	// 콤보 입력 여부
 	bool bSavedComboInput = false;
+
+	// 적과 대치중인 방향인가?
+	bool bFacingEnemy = false;
 
 protected:
 	/** 질주 속도*/

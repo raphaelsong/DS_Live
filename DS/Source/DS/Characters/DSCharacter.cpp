@@ -113,17 +113,31 @@ float ADSCharacter::TakeDamage(float DamageAmount, FDamageEvent const& DamageEve
 {
 	float ActualDamage = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
 
-	if (AttributeComponent)
+	check(AttributeComponent);
+	check(StateComponent);
+
+	bFacingEnemy = UKismetMathLibrary::InRange_FloatFloat(GetDotProductTo(EventInstigator->GetPawn()), -0.1f, 1.0f);
+
+	bool bIsBlocked = false;
+	if (CanPerformAttackBlocking())
+	{
+		AttributeComponent->TakeDamageAmount(0.0f);
+		AttributeComponent->DecreaseStamina(BlockingStaminaCost);
+		StateComponent->SetState(DSGameplayTags::Character_State_Blocking);
+		bIsBlocked = true;
+	}
+	else
 	{
 		AttributeComponent->TakeDamageAmount(ActualDamage);
+
+		if (IsDeath())
+		{
+			return 0.0f;
+		}
+
+		StateComponent->SetState(DSGameplayTags::Character_State_Hit);
 	}
 
-	if (IsDeath())
-	{
-		return 0.0f;
-	}
-
-	StateComponent->SetState(DSGameplayTags::Character_State_Hit);
 	StateComponent->ToggleMovementInput(false);
 
 	if (DamageEvent.IsOfType(FPointDamageEvent::ClassID))
@@ -142,8 +156,8 @@ float ADSCharacter::TakeDamage(float DamageAmount, FDamageEvent const& DamageEve
 		// 히트한 객체의 위치
 		FVector HitLocation = PointDamageEvent->HitInfo.Location;
 
-		ImpactEffect(ImpactPoint);
-		HitReaction(EventInstigator->GetPawn());
+		ImpactEffect(ImpactPoint, bIsBlocked);
+		HitReaction(EventInstigator->GetPawn(), bIsBlocked);
 	}
 
 	return ActualDamage;
@@ -182,25 +196,51 @@ bool ADSCharacter::IsDeath() const
 	return StateComponent->IsCurrentStateEqualToAny(CheckTags);
 }
 
-void ADSCharacter::ImpactEffect(const FVector& Location)
+void ADSCharacter::ImpactEffect(const FVector& Location, bool IsBlocking)
 {
-	if (ImpactSound)
+	if (IsBlocking)
 	{
-		UGameplayStatics::PlaySoundAtLocation(GetWorld(), ImpactSound, Location);
-	}
+		if (BlockingSound)
+		{
+			UGameplayStatics::PlaySoundAtLocation(GetWorld(), BlockingSound, Location);
+		}
 
-	if (ImpactParticle)
+		if (BlockingParticle)
+		{
+			UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), BlockingParticle, Location);
+		}
+	}
+	else
 	{
-		UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), ImpactParticle, Location);
+		if (ImpactSound)
+		{
+			UGameplayStatics::PlaySoundAtLocation(GetWorld(), ImpactSound, Location);
+		}
+
+		if (ImpactParticle)
+		{
+			UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), ImpactParticle, Location);
+		}
 	}
 }
 
-void ADSCharacter::HitReaction(const AActor* Attacker)
+void ADSCharacter::HitReaction(const AActor* Attacker, bool IsBlocking)
 {
-	UAnimMontage* HitReactAnimMontage = GetHitReactAnimation(Attacker);
-	if (HitReactAnimMontage)
+	if (IsBlocking)
 	{
-		float DelaySeconds = PlayAnimMontage(HitReactAnimMontage);
+		UAnimMontage* HitReactAnimMontage = BlockingHitAnimation;
+		if (HitReactAnimMontage)
+		{
+			float DelaySeconds = PlayAnimMontage(HitReactAnimMontage);
+		}
+	}
+	else
+	{
+		UAnimMontage* HitReactAnimMontage = GetHitReactAnimation(Attacker);
+		if (HitReactAnimMontage)
+		{
+			float DelaySeconds = PlayAnimMontage(HitReactAnimMontage);
+		}
 	}
 }
 
@@ -274,6 +314,16 @@ bool ADSCharacter::IsSpringing()
 	return bSprinting;
 }
 
+bool ADSCharacter::IsBlockingEnabled()
+{
+	check(StateComponent);
+
+	FGameplayTagContainer CheckTags;
+	CheckTags.AddTag(DSGameplayTags::Character_State_Blocking);
+
+	return (StateComponent->IsCurrentStateEqualToAny(CheckTags));
+}
+
 bool ADSCharacter::CanToggleCombat() const
 {
 	check(StateComponent);
@@ -340,6 +390,15 @@ bool ADSCharacter::CanPlayerBlockStance()
 	CheckTags.AddTag(DSGameplayTags::Character_State_Death);
 
 	return (StateComponent->IsCurrentStateEqualToAny(CheckTags) == false
+		&& AttributeComponent->CheckHasEnoughStamina(BlockingStaminaCost));
+}
+
+bool ADSCharacter::CanPerformAttackBlocking()
+{
+	check(AttributeComponent);
+
+	return (bFacingEnemy
+		&& IsBlockingEnabled()
 		&& AttributeComponent->CheckHasEnoughStamina(BlockingStaminaCost));
 }
 
@@ -445,6 +504,11 @@ void ADSCharacter::Input_Look(const FInputActionValue& InputValue)
 
 void ADSCharacter::Sprinting()
 {
+	if (IsBlockingEnabled())
+	{
+		return;
+	}
+
 	check(AttributeComponent);
 	if (AttributeComponent->CheckHasEnoughStamina(BaseStaminaCost) && IsMoving())
 	{
@@ -462,6 +526,11 @@ void ADSCharacter::Sprinting()
 
 void ADSCharacter::StopSprint()
 {
+	if (IsBlockingEnabled())
+	{
+		return;
+	}
+
 	GetCharacterMovement()->MaxWalkSpeed = NormalSpeed;
 
 	check(AttributeComponent);
@@ -609,5 +678,16 @@ void ADSCharacter::BlockingBegin()
 
 void ADSCharacter::BlockingEnd()
 {
+	check(StateComponent);
+	check(CombatComponent);
+
+	GetCharacterMovement()->MaxWalkSpeed = NormalSpeed;
+	StateComponent->ClearState();
+
+	UDSCharacterAnimInstance* AnimInstance = Cast<UDSCharacterAnimInstance>(GetMesh()->GetAnimInstance());
+	if (AnimInstance)
+	{
+		AnimInstance->UpdateBlocking(false);
+	}
 }
 
