@@ -21,6 +21,7 @@ public class DS : ModuleRules
 			"InputCore", 
 			"EnhancedInput",
 			"GameplayTags",
+			"AnimGraphRuntime",
 		});
 
 		PrivateDependencyModuleNames.AddRange(new string[] {  });

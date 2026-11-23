@@ -28,6 +28,10 @@ public:
 	UFUNCTION()
 	void AnimNotify_ResetState();
 
+public:
+	UFUNCTION()
+	void UpdateBlocking(bool InShouldBlocking);
+
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "References")
 	TObjectPtr<class ACharacter> OwnerCharacter;
@@ -44,8 +48,14 @@ protected:
 	float GroundSpeed = 0.0f;
 
 	UPROPERTY(BlueprintReadOnly, Category = "Movement_Data")
+	float Direction = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Movement_Data")
 	bool bShouldMove = false;
 
 	UPROPERTY(BlueprintReadOnly, Category = "Movement_Data")
 	bool bIsFalling = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Movement_Data")
+	bool bShouldBlocking = false;
 };

@@ -5,6 +5,7 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Components/DSStateComponent.h"
+#include "KismetAnimationLibrary.h"
 
 UDSCharacterAnimInstance::UDSCharacterAnimInstance()
 {
@@ -32,6 +33,9 @@ void UDSCharacterAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 
 		GroundSpeed = Velocity.Size2D();
 
+		// -180~+180의 정규화된 회전값을 가져오는 함수
+		Direction = UKismetAnimationLibrary::CalculateDirection(Velocity, OwnerCharacter->GetActorRotation());
+
 		bShouldMove = GroundSpeed > 3.0f && MovementComponent->GetCurrentAcceleration() != FVector::ZeroVector;
 
 		bIsFalling = MovementComponent->IsFalling();
@@ -54,4 +58,9 @@ void UDSCharacterAnimInstance::AnimNotify_ResetState()
 	{
 		StateComponent->ClearState();
 	}
+}
+
+void UDSCharacterAnimInstance::UpdateBlocking(bool InShouldBlocking)
+{
+	bShouldBlocking = InShouldBlocking;
 }
