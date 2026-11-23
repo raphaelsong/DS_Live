@@ -16,12 +16,14 @@
 #include "Kismet/KismetSystemLibrary.h"
 #include "Interface/DSItemInterface.h"
 #include "Equipments/DSWeapon.h"
+#include "Equipments/DSShield.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/DamageEvents.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "Sound/SoundCue.h"
 #include "Perception/AIPerceptionSystem.h"
+#include "Animation/DSCharacterAnimInstance.h"
 
 // Sets default values
 ADSCharacter::ADSCharacter()
@@ -45,7 +47,7 @@ ADSCharacter::ADSCharacter()
 	AttributeComponent->OnDeath.AddUObject(this, &ADSCharacter::OnDeath);
 
 	StateComponent = CreateDefaultSubobject<UDSStateComponent>(TEXT("State"));
-	CombatComponet = CreateDefaultSubobject<UDSCombatComponent>(TEXT("Combat"));
+	CombatComponent = CreateDefaultSubobject<UDSCombatComponent>(TEXT("Combat"));
 }
 
 // Called when the game starts or when spawned
@@ -101,6 +103,9 @@ void ADSCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompone
 
 		EnhancedInputComponent->BindAction(AttackAction, ETriggerEvent::Canceled, this, &ADSCharacter::ComboAttack);
 		EnhancedInputComponent->BindAction(AttackAction, ETriggerEvent::Triggered, this, &ADSCharacter::SpecialAttack);
+
+		EnhancedInputComponent->BindAction(BlockingAction, ETriggerEvent::Started, this, &ADSCharacter::BlockingBegin);
+		EnhancedInputComponent->BindAction(BlockingAction, ETriggerEvent::Completed, this, &ADSCharacter::BlockingEnd);
 	}
 }
 
@@ -285,9 +290,9 @@ bool ADSCharacter::CanPerformAttack(const FGameplayTag& AttackTypeTag) const
 {
 	check(StateComponent);
 	check(AttributeComponent);
-	check(CombatComponet);
+	check(CombatComponent);
 
-	if (IsValid(CombatComponet->GetMainWeapon()) == false)
+	if (IsValid(CombatComponent->GetMainWeapon()) == false)
 	{
 		return false;
 	}
@@ -297,11 +302,45 @@ bool ADSCharacter::CanPerformAttack(const FGameplayTag& AttackTypeTag) const
 	CheckTags.AddTag(DSGameplayTags::Character_State_GeneralAction);
 	CheckTags.AddTag(DSGameplayTags::Character_State_Hit);
 
-	const float StaminaCost = CombatComponet->GetMainWeapon()->GetStaminaCost(AttackTypeTag);
+	const float StaminaCost = CombatComponent->GetMainWeapon()->GetStaminaCost(AttackTypeTag);
 
 	return StateComponent->IsCurrentStateEqualToAny(CheckTags) == false
-		&& CombatComponet->IsCombatEnabled()
+		&& CombatComponent->IsCombatEnabled()
 		&& AttributeComponent->CheckHasEnoughStamina(StaminaCost);
+}
+
+bool ADSCharacter::CanPlayerBlockStance()
+{
+	check(StateComponent);
+	check(CombatComponent);
+	check(AttributeComponent);
+
+	if (IsSpringing())
+	{
+		return false;
+	}
+
+	ADSWeapon* Weapon = CombatComponent->GetMainWeapon();
+	if (IsValid(Weapon) == false)
+	{
+		return false;
+	}
+
+	ADSShield* Shield = CombatComponent->GetShield();
+	if (IsValid(Shield) == false)
+	{
+		return false;
+	}
+
+	FGameplayTagContainer CheckTags;
+	CheckTags.AddTag(DSGameplayTags::Character_State_Attacking);
+	CheckTags.AddTag(DSGameplayTags::Character_State_Rolling);
+	CheckTags.AddTag(DSGameplayTags::Character_State_GeneralAction);
+	CheckTags.AddTag(DSGameplayTags::Character_State_Hit);
+	CheckTags.AddTag(DSGameplayTags::Character_State_Death);
+
+	return (StateComponent->IsCurrentStateEqualToAny(CheckTags) == false
+		&& AttributeComponent->CheckHasEnoughStamina(BlockingStaminaCost));
 }
 
 void ADSCharacter::ExecuteComboAttack(const FGameplayTag& AttackTypeTag)
@@ -323,10 +362,10 @@ void ADSCharacter::ExecuteComboAttack(const FGameplayTag& AttackTypeTag)
 void ADSCharacter::DoAttack(const FGameplayTag& AttackTypeTag)
 {
 	check(StateComponent);
-	check(CombatComponet);
+	check(CombatComponent);
 	check(AttributeComponent);
 
-	ADSWeapon* Weapon = CombatComponet->GetMainWeapon();
+	ADSWeapon* Weapon = CombatComponent->GetMainWeapon();
 	if (Weapon)
 	{
 		StateComponent->SetState(DSGameplayTags::Character_State_Attacking);
@@ -507,17 +546,17 @@ void ADSCharacter::Interact()
 
 void ADSCharacter::ToggleCombat()
 {
-	check(CombatComponet);
+	check(CombatComponent);
 	check(StateComponent);
 
-	const ADSWeapon* Weapon = CombatComponet->GetMainWeapon();
+	const ADSWeapon* Weapon = CombatComponent->GetMainWeapon();
 	if (Weapon)
 	{
 		if (CanToggleCombat())
 		{
 			StateComponent->SetState(DSGameplayTags::Character_State_GeneralAction);
 
-			if (CombatComponet->IsCombatEnabled())
+			if (CombatComponent->IsCombatEnabled())
 			{
 				PlayAnimMontage(Weapon->GetUnequipMontage());
 			}
@@ -545,5 +584,30 @@ void ADSCharacter::SpecialAttack()
 	{
 		ExecuteComboAttack(AttackTypeTag);
 	}
+}
+
+void ADSCharacter::BlockingBegin()
+{
+	check(StateComponent);
+	check(CombatComponent);
+
+	if (CombatComponent->GetMainWeapon() && CombatComponent->GetShield())
+	{
+		if (CanPlayerBlockStance())
+		{
+			GetCharacterMovement()->MaxWalkSpeed = BlockingSpeed;
+			StateComponent->SetState(DSGameplayTags::Character_State_Blocking);
+
+			UDSCharacterAnimInstance* AnimInstance = Cast<UDSCharacterAnimInstance>(GetMesh()->GetAnimInstance());
+			if (AnimInstance)
+			{
+				AnimInstance->UpdateBlocking(true);
+			}
+		}
+	}
+}
+
+void ADSCharacter::BlockingEnd()
+{
 }
 

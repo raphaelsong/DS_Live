@@ -70,6 +70,7 @@ public:
 	bool IsSpringing();
 	bool CanToggleCombat() const;
 	bool CanPerformAttack(const FGameplayTag& AttackTypeTag) const;
+	bool CanPlayerBlockStance();
 
 /** 공격 관련 기능*/
 public:
@@ -106,6 +107,10 @@ protected:
 	UPROPERTY(EditAnywhere, Category = Sprinting)
 	float NormalSpeed = 350.0f;
 
+	/** 블록킹 속도*/
+	UPROPERTY(EditAnywhere, Category = Blocking)
+	float BlockingSpeed = 250.0f;
+
 	/** 기본적인 스테미나 사용량*/
 	UPROPERTY(EditAnywhere, Category = Sprinting)
 	float BaseStaminaCost = 0.1f;
@@ -116,6 +121,10 @@ protected:
 	/** 롤링 스테미나 사용량 */
 	UPROPERTY(EditAnywhere, Category = Rolling)
 	float RollingStaminaCost = 15.0f;
+
+	/** 블로킹 스테미나 사용량 */
+	UPROPERTY(EditAnywhere, Category = Blocking)
+	float BlockingStaminaCost = 20.0f;
 
 /** Animation Section*/
 protected:
@@ -142,7 +151,7 @@ protected:
 
 	// 캐릭터의 전투 관리
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
-	TObjectPtr<class UDSCombatComponent> CombatComponet;
+	TObjectPtr<class UDSCombatComponent> CombatComponent;
 
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
@@ -165,6 +174,9 @@ public:
 	void ComboAttack();
 	void SpecialAttack();
 
+	void BlockingBegin();
+	void BlockingEnd();
+
 protected:
 	UPROPERTY(EditAnywhere, Category = Input)
 	TObjectPtr<UInputMappingContext> DefaultMappingContext;
@@ -186,5 +198,8 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = Input)
 	TObjectPtr<UInputAction> AttackAction;
+
+	UPROPERTY(EditAnywhere, Category = Input)
+	TObjectPtr<UInputAction> BlockingAction;
 #pragma endregion
 };

@@ -12,6 +12,7 @@ namespace DSGameplayTags
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Character_State_GeneralAction);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Character_State_Death);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Character_State_Hit);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Character_State_Blocking);
 
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Character_Attack_Light);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Character_Attack_Special);
