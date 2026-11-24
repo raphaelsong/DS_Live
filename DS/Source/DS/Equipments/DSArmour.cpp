@@ -4,6 +4,7 @@
 #include "Equipments/DSArmour.h"
 #include "GameFramework/Character.h"
 #include "Components/DSCombatComponent.h"
+#include "Components/DSAttributeComponent.h"
 
 ADSArmour::ADSArmour()
 {
@@ -28,6 +29,12 @@ void ADSArmour::EquipItem()
 	
 		AttachToOwner(NAME_None);
 	}
+
+	UDSAttributeComponent* AttributeComponent = GetOwner()->GetComponentByClass<UDSAttributeComponent>();
+	if (AttributeComponent)
+	{
+		AttributeComponent->IncreaseDefense(DefenseAmount);
+	}
 }
 
 void ADSArmour::UnequipItem()
@@ -40,6 +47,12 @@ void ADSArmour::UnequipItem()
 	}
 
 	DetachFromActor(FDetachmentTransformRules::KeepRelativeTransform);
+
+	UDSAttributeComponent* AttributeComponent = GetOwner()->GetComponentByClass<UDSAttributeComponent>();
+	if (AttributeComponent)
+	{
+		AttributeComponent->DecreaseDefense(DefenseAmount);
+	}
 }
 
 void ADSArmour::AttachToOwner(FName SocketName)

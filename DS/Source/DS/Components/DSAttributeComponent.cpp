@@ -13,7 +13,11 @@ UDSAttributeComponent::UDSAttributeComponent()
 
 void UDSAttributeComponent::TakeDamageAmount(float DamageAmount)
 {
-	BaseHealth = FMath::Clamp(BaseHealth - DamageAmount, 0.0f, MaxHealth);
+	// 방어력 공식 적용
+	const float MaxDamage = DamageAmount * (DamageAmount / (DamageAmount + Defense));
+	const float TotalDamage = FMath::Clamp(DamageAmount, 0, MaxDamage);
+		
+	BaseHealth = FMath::Clamp(BaseHealth - TotalDamage, 0.0f, MaxHealth);
 
 	BroadcastAttributeChanged(EDSAttributeType::Health);
 

@@ -35,6 +35,17 @@ public:
 	/** 체력 비율 계산 */
 	FORCEINLINE float GetHealthRatio() const { return BaseHealth / MaxHealth; }
 
+	/** 방어력 계산*/
+	FORCEINLINE void IncreaseDefense(const float DefenseAmount)
+	{
+		Defense = Defense + DefenseAmount;
+	}
+
+	FORCEINLINE void DecreaseDefense(const float DefenseAmount)
+	{
+		Defense = Defense - DefenseAmount;
+	}
+
 public:
 	void TakeDamageAmount(float DamageAmount);
 
@@ -74,6 +85,9 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = Stamina)
 	float MaxStamina = 100.0f;
+
+	UPROPERTY(EditAnywhere, Category = Defense)
+	float Defense = 0.0f;
 
 	UPROPERTY(EditAnywhere, Category = Stamina)
 	float StaminaRegenRate = 0.2f;

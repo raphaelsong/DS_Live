@@ -32,4 +32,7 @@ protected:
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Equipment | Armour")
 	EDSArmourType ArmourType = EDSArmourType::Chest;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Equipment | Armour")
+	float DefenseAmount = 0.0f;
 };
