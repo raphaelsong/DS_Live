@@ -3,11 +3,13 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "DSDefine.h"
 #include "Components/ActorComponent.h"
 #include "DSCombatComponent.generated.h"
 
 class ADSWeapon;
 class ADSShield;
+class ADSArmour;
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class DS_API UDSCombatComponent : public UActorComponent
@@ -29,10 +31,19 @@ public:
 public:
 	FORCEINLINE ADSWeapon* GetMainWeapon() const { return MainWeapon; }
 	FORCEINLINE ADSShield* GetShield() const { return Shield; }
+	FORCEINLINE ADSArmour* GetArmour(const EDSArmourType ArmourType) const
+	{
+		if (ArmourMap.Contains(ArmourType))
+		{
+			return ArmourMap[ArmourType];
+		}
+		return nullptr;
+	}
 
 public:
 	void SetWeapon(ADSWeapon* NewWeapon);
 	void SetShield(ADSShield* NewShield);
+	void SetArmour(ADSArmour* NewArmour);
 
 public:
 	FORCEINLINE bool IsCombatEnabled() const				{ return bCombatEnabled;		}
@@ -44,6 +55,9 @@ protected:
 
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<ADSShield> Shield;
+
+	UPROPERTY(VisibleAnywhere)
+	TMap<EDSArmourType, TObjectPtr<ADSArmour>> ArmourMap;
 
 	/* 전투 활성화 상태인지?*/
 	UPROPERTY(EditAnywhere)

@@ -5,6 +5,7 @@
 #include "Characters/DSCharacter.h"
 #include "Equipments/DSWeapon.h"
 #include "Equipments/DSShield.h"
+#include "Equipments/DSArmour.h"
 #include "Item/DSPickupItem.h"
 
 // Sets default values for this component's properties
@@ -77,5 +78,34 @@ void UDSCombatComponent::SetShield(ADSShield* NewShield)
 	}
 
 	Shield = NewShield;
+}
+
+void UDSCombatComponent::SetArmour(ADSArmour* NewArmour)
+{
+	const EDSArmourType ArmourType = NewArmour->GetArmourType();
+	ADSArmour* EquipmentArmourPart = GetArmour(ArmourType);
+	if (IsValid(EquipmentArmourPart))
+	{
+		ADSCharacter* OwnerCharacter = Cast<ADSCharacter>(GetOwner());
+		if (OwnerCharacter)
+		{
+			ADSPickupItem* PickupItem = GetWorld()->SpawnActorDeferred<ADSPickupItem>(ADSPickupItem::StaticClass(), OwnerCharacter->GetActorTransform(), nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
+
+			if (PickupItem)
+			{
+				PickupItem->SetEquipmentClass(EquipmentArmourPart->GetClass());
+				PickupItem->FinishSpawning(OwnerCharacter->GetActorTransform());
+			}
+
+			EquipmentArmourPart->UnequipItem();
+			EquipmentArmourPart->Destroy();
+		}
+
+		ArmourMap[ArmourType] = NewArmour;
+	}
+	else
+	{
+		ArmourMap.Add(ArmourType, NewArmour);
+	}
 }
 
