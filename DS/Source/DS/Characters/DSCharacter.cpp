@@ -12,6 +12,7 @@
 #include "Components/DSAttributeComponent.h"
 #include "Components/DSStateComponent.h"
 #include "Components/DSCombatComponent.h"
+#include "Components/DSTargetingComponent.h"
 #include "UI/DSPlayerHUDWidget.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Interface/DSItemInterface.h"
@@ -48,6 +49,9 @@ ADSCharacter::ADSCharacter()
 
 	StateComponent = CreateDefaultSubobject<UDSStateComponent>(TEXT("State"));
 	CombatComponent = CreateDefaultSubobject<UDSCombatComponent>(TEXT("Combat"));
+
+	// LockOn Targeting Component
+	TargetingComponent = CreateDefaultSubobject<UDSTargetingComponent>(TEXT("Targeting"));
 }
 
 // Called when the game starts or when spawned

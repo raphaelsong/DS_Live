@@ -26,6 +26,16 @@ enum class EHitDirection : uint8
 	Right,
 };
 
+
+UENUM(BlueprintType)
+enum class ESwitchingDirection : uint8
+{
+	None,
+	Left,
+	Right,
+};
+
+
 UENUM(BlueprintType)
 enum class EDSAIBehavior : uint8
 {
