@@ -40,9 +40,12 @@ public:
 	bool IsDeath() const;
 
 public:
-	void ImpactEffect(const FVector& Location, bool IsBlocking = false);
-	void HitReaction(const AActor* Attacker, bool IsBlocking = false);
+	void ImpactEffect(const FVector& Location);
+	void HitReaction(const AActor* Attacker);
 	UAnimMontage* GetHitReactAnimation(const AActor* Attacker) const;
+
+	void BlockingEffect(const FVector& Location);
+	void BlockHitReaction(const AActor* Attacker);
 
 protected:
 	UPROPERTY(EditAnywhere, Category = "Effect")

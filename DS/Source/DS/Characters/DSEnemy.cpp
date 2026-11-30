@@ -2,6 +2,7 @@
 #include "Characters/DSEnemy.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/SphereComponent.h"
 #include "Components/WidgetComponent.h"
 #include "Components/DSAttributeComponent.h"
 #include "Components/DSStateComponent.h"
@@ -55,6 +56,20 @@ ADSEnemy::ADSEnemy()
 	HealthBarWidgetComponent->SetDrawSize(FVector2D(100.0f, 5.0f));
 	HealthBarWidgetComponent->SetWidgetSpace(EWidgetSpace::Screen);
 	HealthBarWidgetComponent->SetVisibility(false);
+
+	// Targeting Sphere
+	TargetingSphereComponent = CreateDefaultSubobject<USphereComponent>(TEXT("TargetingSphere"));
+	TargetingSphereComponent->SetupAttachment(GetRootComponent());
+	TargetingSphereComponent->SetCollisionObjectType(COLLISION_OBJECT_TARGETING);
+	TargetingSphereComponent->SetCollisionResponseToChannel(COLLISION_TRACE_LOCKON, ECR_Block);
+
+	// LockOn Widget Component
+	LockOnWidgetComponent = CreateDefaultSubobject<UWidgetComponent>(TEXT("LockOnWidget"));
+	LockOnWidgetComponent->SetupAttachment(GetRootComponent());
+	LockOnWidgetComponent->SetRelativeLocation(FVector(0.0f, 0.0f, 50.0f));
+	LockOnWidgetComponent->SetDrawSize(FVector2D(30.0f, 30.0f));
+	LockOnWidgetComponent->SetWidgetSpace(EWidgetSpace::Screen);
+	LockOnWidgetComponent->SetVisibility(false);
 }
 
 void ADSEnemy::BeginPlay()
@@ -297,5 +312,26 @@ void ADSEnemy::PerformAttack(FGameplayTag& AttackTag, FOnMontageEnded& MontageEn
 		AttributeComponent->DecreaseStamina(StaminaCost);
 		AttributeComponent->ToggleStaminaRegen(true, 1.5f);
 	}
+}
+
+void ADSEnemy::OnTargeted(bool bTargeted)
+{
+	if (LockOnWidgetComponent)
+	{
+		LockOnWidgetComponent->SetVisibility(bTargeted);
+	}
+}
+
+bool ADSEnemy::CanBeTargeted()
+{
+	if (nullptr == StateComponent)
+	{
+		return false;
+	}
+
+	FGameplayTagContainer TagCheck;
+	TagCheck.AddTag(DSGameplayTags::Character_State_Death);
+
+	return (StateComponent->IsCurrentStateEqualToAny(TagCheck) == false);
 }
 

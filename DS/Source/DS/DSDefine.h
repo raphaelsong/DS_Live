@@ -6,6 +6,8 @@
 
 // 디파인 관련
 #define COLLISION_OBJECT_INTERACTION ECC_GameTraceChannel3
+#define COLLISION_OBJECT_TARGETING ECC_GameTraceChannel4
+#define COLLISION_TRACE_LOCKON ECC_GameTraceChannel5
 
 // 열거자 관련
 UENUM(BlueprintType)

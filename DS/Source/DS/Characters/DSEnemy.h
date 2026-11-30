@@ -6,12 +6,13 @@
 #include "DSDefine.h"
 #include "GameFramework/Character.h"
 #include "Interface/DSAICombatInterface.h"
+#include "Interface/DSTargetingInterface.h"
 #include "DSEnemy.generated.h"
 
 class ATargetPoint;
 
 UCLASS()
-class DS_API ADSEnemy : public ACharacter, public IDSAICombatInterface
+class DS_API ADSEnemy : public ACharacter, public IDSAICombatInterface, public IDSTargetingInterface
 {
 	GENERATED_BODY()
 
@@ -104,11 +105,23 @@ protected:
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<class UDSRotationComponent> RotationComponent;
 
+	// 타겟팅 충돌 체크용 
+	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<class USphereComponent> TargetingSphereComponent;
+
 protected:
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<class UWidgetComponent> HealthBarWidgetComponent;
 
+	// LockOn UI Component
+	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<class UWidgetComponent> LockOnWidgetComponent;
+
 public:
 	// Inherited via IDSAICombatInterface
 	void PerformAttack(FGameplayTag& AttackTag, FOnMontageEnded& MontageEndedDelegate) override;
+
+	// Inherited via IDSTargetingInterface
+	void OnTargeted(bool bTargeted) override;
+	bool CanBeTargeted() override;
 };

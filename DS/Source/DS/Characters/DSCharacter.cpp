@@ -156,8 +156,16 @@ float ADSCharacter::TakeDamage(float DamageAmount, FDamageEvent const& DamageEve
 		// 히트한 객체의 위치
 		FVector HitLocation = PointDamageEvent->HitInfo.Location;
 
-		ImpactEffect(ImpactPoint, bIsBlocked);
-		HitReaction(EventInstigator->GetPawn(), bIsBlocked);
+		if (bIsBlocked)
+		{
+			BlockingEffect(ImpactPoint);
+			BlockHitReaction(EventInstigator->GetPawn());
+		}
+		else
+		{
+			ImpactEffect(ImpactPoint);
+			HitReaction(EventInstigator->GetPawn());
+		}
 	}
 
 	return ActualDamage;
@@ -196,22 +204,9 @@ bool ADSCharacter::IsDeath() const
 	return StateComponent->IsCurrentStateEqualToAny(CheckTags);
 }
 
-void ADSCharacter::ImpactEffect(const FVector& Location, bool IsBlocking)
+void ADSCharacter::ImpactEffect(const FVector& Location)
 {
-	if (IsBlocking)
-	{
-		if (BlockingSound)
-		{
-			UGameplayStatics::PlaySoundAtLocation(GetWorld(), BlockingSound, Location);
-		}
 
-		if (BlockingParticle)
-		{
-			UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), BlockingParticle, Location);
-		}
-	}
-	else
-	{
 		if (ImpactSound)
 		{
 			UGameplayStatics::PlaySoundAtLocation(GetWorld(), ImpactSound, Location);
@@ -221,27 +216,18 @@ void ADSCharacter::ImpactEffect(const FVector& Location, bool IsBlocking)
 		{
 			UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), ImpactParticle, Location);
 		}
-	}
+	
 }
 
-void ADSCharacter::HitReaction(const AActor* Attacker, bool IsBlocking)
+void ADSCharacter::HitReaction(const AActor* Attacker)
 {
-	if (IsBlocking)
-	{
-		UAnimMontage* HitReactAnimMontage = BlockingHitAnimation;
-		if (HitReactAnimMontage)
-		{
-			float DelaySeconds = PlayAnimMontage(HitReactAnimMontage);
-		}
-	}
-	else
-	{
+
 		UAnimMontage* HitReactAnimMontage = GetHitReactAnimation(Attacker);
 		if (HitReactAnimMontage)
 		{
 			float DelaySeconds = PlayAnimMontage(HitReactAnimMontage);
 		}
-	}
+
 }
 
 UAnimMontage* ADSCharacter::GetHitReactAnimation(const AActor* Attacker) const
@@ -295,6 +281,28 @@ UAnimMontage* ADSCharacter::GetHitReactAnimation(const AActor* Attacker) const
 
 	return SelectedMontage;
 
+}
+
+void ADSCharacter::BlockingEffect(const FVector& Location)
+{
+	if (BlockingSound)
+	{
+		UGameplayStatics::PlaySoundAtLocation(GetWorld(), BlockingSound, Location);
+	}
+
+	if (BlockingParticle)
+	{
+		UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), BlockingParticle, Location);
+	}
+}
+
+void ADSCharacter::BlockHitReaction(const AActor* Attacker)
+{
+	UAnimMontage* HitReactAnimMontage = BlockingHitAnimation;
+	if (HitReactAnimMontage)
+	{
+		float DelaySeconds = PlayAnimMontage(HitReactAnimMontage);
+	}
 }
 
 
