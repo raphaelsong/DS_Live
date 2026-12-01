@@ -174,6 +174,10 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	TObjectPtr<class UDSTargetingComponent> TargetingComponent;
 
+	// 포션 인벤토리
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
+	TObjectPtr<class UDSPotionInventoryComponent> PotionInventoryComponent;
+
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	TObjectPtr<class USpringArmComponent> SpringArm;
@@ -197,6 +201,10 @@ public:
 
 	void BlockingBegin();
 	void BlockingEnd();
+
+	void LockOnTarget();
+	void LeftTarget();
+	void RightTarget();
 
 protected:
 	UPROPERTY(EditAnywhere, Category = Input)
@@ -222,5 +230,14 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = Input)
 	TObjectPtr<UInputAction> BlockingAction;
+
+	UPROPERTY(EditAnywhere, Category = Input)
+	TObjectPtr<UInputAction> LockOnTargetAction;
+
+	UPROPERTY(EditAnywhere, Category = Input)
+	TObjectPtr<UInputAction> LeftTargetAction;
+
+	UPROPERTY(EditAnywhere, Category = Input)
+	TObjectPtr<UInputAction> RightTargetAction;
 #pragma endregion
 };

@@ -13,6 +13,7 @@
 #include "Components/DSStateComponent.h"
 #include "Components/DSCombatComponent.h"
 #include "Components/DSTargetingComponent.h"
+#include "Components/DSPotionInventoryComponent.h"
 #include "UI/DSPlayerHUDWidget.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Interface/DSItemInterface.h"
@@ -52,6 +53,9 @@ ADSCharacter::ADSCharacter()
 
 	// LockOn Targeting Component
 	TargetingComponent = CreateDefaultSubobject<UDSTargetingComponent>(TEXT("Targeting"));
+
+	// 포션 인벤토리 컴포넌트
+	PotionInventoryComponent = CreateDefaultSubobject<UDSPotionInventoryComponent>(TEXT("PotionInventory"));
 }
 
 // Called when the game starts or when spawned
@@ -110,6 +114,10 @@ void ADSCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompone
 
 		EnhancedInputComponent->BindAction(BlockingAction, ETriggerEvent::Started, this, &ADSCharacter::BlockingBegin);
 		EnhancedInputComponent->BindAction(BlockingAction, ETriggerEvent::Completed, this, &ADSCharacter::BlockingEnd);
+
+		EnhancedInputComponent->BindAction(LockOnTargetAction, ETriggerEvent::Started, this, &ADSCharacter::LockOnTarget);
+		EnhancedInputComponent->BindAction(LeftTargetAction, ETriggerEvent::Started, this, &ADSCharacter::LeftTarget);
+		EnhancedInputComponent->BindAction(RightTargetAction, ETriggerEvent::Started, this, &ADSCharacter::RightTarget);
 	}
 }
 
@@ -700,6 +708,30 @@ void ADSCharacter::BlockingEnd()
 	if (AnimInstance)
 	{
 		AnimInstance->UpdateBlocking(false);
+	}
+}
+
+void ADSCharacter::LockOnTarget()
+{
+	if (TargetingComponent)
+	{
+		TargetingComponent->ToggleLockOn();
+	}
+}
+
+void ADSCharacter::LeftTarget()
+{
+	if (TargetingComponent)
+	{
+		TargetingComponent->SwitchingLockedOnActor(ESwitchingDirection::Left);
+	}
+}
+
+void ADSCharacter::RightTarget()
+{
+	if (TargetingComponent)
+	{
+		TargetingComponent->SwitchingLockedOnActor(ESwitchingDirection::Right);
 	}
 }
 

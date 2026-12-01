@@ -76,6 +76,12 @@ void UDSAttributeComponent::RegenerateStaminaHandler()
 	}
 }
 
+void UDSAttributeComponent::HealPlayer(float HealAmount)
+{
+	BaseHealth = FMath::Clamp(BaseHealth + HealAmount, 0.0f, MaxHealth);
+	BroadcastAttributeChanged(EDSAttributeType::Health);
+}
+
 void UDSAttributeComponent::BroadcastAttributeChanged(EDSAttributeType InAttributeType) const
 {
 	if (OnAttributeChanged.IsBound())

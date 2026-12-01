@@ -62,6 +62,9 @@ public:
 	/** 스태미나 재충전 처리 핸드링 함수*/
 	void RegenerateStaminaHandler();
 
+	/** 체력 회복*/
+	void HealPlayer(float HealAmount);
+
 // 델리게이트 관련
 public:
 	void BroadcastAttributeChanged(EDSAttributeType InAttributeType) const;
